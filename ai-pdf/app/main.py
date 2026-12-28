@@ -40,14 +40,18 @@ def health():
 def upload_file(file:UploadFile=File(...),db:Session=Depends(get_db)):
     time=datetime.now()
     file_name=file.filename
-    if not file_name.lower().endswith(".pdf"):#.pdf validation by file name
+
+    #.pdf validation by file name
+    if not file_name.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only pdf file Supported"
         )
     file_header=file.file.read(5)
     file.file.seek(0)
-    if file_header != b"%PDF-":#pdf validation by file signature
+
+    #pdf validation by file signature
+    if file_header != b"%PDF-":
         raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Only pdf file Supported"
@@ -55,17 +59,23 @@ def upload_file(file:UploadFile=File(...),db:Session=Depends(get_db)):
     file.file.seek(0,2)
     file_size=file.file.tell()
     file.file.seek(0,0)
-    if file_size>MAX_FILE_SIZE:#pdf size validation
+
+    #pdf size validation
+    if file_size>MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
             detail="too large entity"
         )
-    file_code=f"{str(uuid.uuid4())}.pdf"#pdf name change using uuid
+    
+    #pdf name change using uuid
+    file_code=f"{str(uuid.uuid4())}.pdf"
     file_path=os.path.join(UPLOAD_DIR,file_code)
     with open (file_path,"wb") as buffer:
         shutil.copyfileobj(file.file,buffer)
     text=""
-    with pymupdf.open(os.path.join(UPLOAD_DIR,file_code)) as docs :#extracting pdf text
+
+    #extracting pdf text
+    with pymupdf.open(os.path.join(UPLOAD_DIR,file_code)) as docs :
         pages=len(docs)
         for i in range(pages):
             page=docs[i]
@@ -85,3 +95,48 @@ def upload_file(file:UploadFile=File(...),db:Session=Depends(get_db)):
                 "pdf-pages":pages,
                 "pdf-text":f"{text}"
             } 
+
+#DISPALY ALL FILE RECORD
+@app.get("/documents")
+def display_files(db:Session=Depends(get_db)):
+    records=db.query(FileRecord).all()
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="no record found"
+        )
+    return {
+        "message":"records found",
+        "records":records
+    }
+
+#GET ONE DOCUMENT
+@app.get("/documents/{id_no}")
+def get_onedoc(id_no:int,db:Session=Depends(get_db)):
+    records=db.query(FileRecord).filter(FileRecord.id==id_no).first()
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="no record found"
+        )
+    return{
+        "message":"record foud",
+        "data":records
+    }
+
+#DELETE A DOCUMENT 
+@app.delete("/documents/{id_no}")
+def get_onedoc(id_no:int,db:Session=Depends(get_db)):
+    records=db.query(FileRecord).filter(FileRecord.id==id_no).first()
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="no record found"
+        )
+    file_path=f"{UPLOAD_DIR}/{records.stored_filename}"
+    os.remove(file_path)
+    db.delete(records)
+    db.commit()
+    return {
+        "message":"file deletion successful"
+    }
