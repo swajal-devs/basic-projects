@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 import uuid
 import pymupdf
 from datetime import datetime
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from models import FileRecord
 from database import get_db,base,engine
@@ -97,7 +98,7 @@ def upload_file(file:UploadFile=File(...),db:Session=Depends(get_db)):
             } 
 
 #DISPALY ALL FILE RECORD
-@app.get("/documents")
+@app.get("/documents/get")
 def display_files(db:Session=Depends(get_db)):
     records=db.query(FileRecord).all()
     if not records:
@@ -111,7 +112,7 @@ def display_files(db:Session=Depends(get_db)):
     }
 
 #GET ONE DOCUMENT
-@app.get("/documents/{id_no}")
+@app.get("/documents/get/{id_no}")
 def get_onedoc(id_no:int,db:Session=Depends(get_db)):
     records=db.query(FileRecord).filter(FileRecord.id==id_no).first()
     if not records:
@@ -125,7 +126,7 @@ def get_onedoc(id_no:int,db:Session=Depends(get_db)):
     }
 
 #DELETE A DOCUMENT 
-@app.delete("/documents/{id_no}")
+@app.delete("/documents/del/{id_no}")
 def get_onedoc(id_no:int,db:Session=Depends(get_db)):
     records=db.query(FileRecord).filter(FileRecord.id==id_no).first()
     if not records:
@@ -140,3 +141,21 @@ def get_onedoc(id_no:int,db:Session=Depends(get_db)):
     return {
         "message":"file deletion successful"
     }
+
+# SEARCH FOR TEXT IN DOCUMENTS
+@app.get("/documents/search")
+def search_doc(q:str,db:Session=Depends(get_db)):
+    text=q.strip()
+    if text:
+        data=select(FileRecord).where(FileRecord.extracted_text.ilike(f"%{text}%"))
+        records = db.scalars(data).all()
+        return [
+            {"id":record.id,
+            "filename":record.filename,
+            "total_pages":record.total_pages
+            } for record in records
+        ]
+    raise HTTPException(
+        status_code=404,
+        detail="enter valid search"
+    )
