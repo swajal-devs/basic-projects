@@ -1,12 +1,18 @@
 #LIBRARY
-from fastapi import FastAPI,File,UploadFile,HTTPException,status
+from fastapi import FastAPI,File,UploadFile,HTTPException,status,Depends
 import os
 import shutil
 from fastapi.staticfiles import StaticFiles
 import uuid
 import pymupdf
+from datetime import datetime
+from sqlalchemy.orm import Session
+from models import FileRecord
+from database import get_db,base,engine
 
 app=FastAPI()
+
+base.metadata.create_all(bind=engine)
 
 #CONSTANTS
 UPLOAD_DIR="uploads"
@@ -31,7 +37,8 @@ def health():
 
 #UPLOAD API
 @app.post("/upload")
-def upload_file(file:UploadFile=File(...)):
+def upload_file(file:UploadFile=File(...),db:Session=Depends(get_db)):
+    time=datetime.now()
     file_name=file.filename
     if not file_name.lower().endswith(".pdf"):#.pdf validation by file name
         raise HTTPException(
@@ -64,6 +71,13 @@ def upload_file(file:UploadFile=File(...)):
             page=docs[i]
             data=page.get_text()
             text+=data
+
+    #DATABASE UPDATE
+    record=FileRecord(filename=file_name,stored_filename=file_code,total_pages=pages,extracted_text=text,upload_time=time)
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
         
     return {
                 "message":"File Upload Successful",
