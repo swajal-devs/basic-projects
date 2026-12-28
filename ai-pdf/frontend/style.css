@@ -50,8 +50,23 @@ h5{
     font-size: 20px;
 
 }
-#file-input{
+#file-input {
+  font-size: 0;
+}
+
+#file-input::file-selector-button {
+  font-size: 16px;
+}
+#file-input:hover{
+    scale: 1.1;
+}
+#file-input:active{
+    scale: 0.85;
+}
+#file-name{
     font-size: 80%;
+    font-weight: bolder;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: white;
 }
 #document-section{

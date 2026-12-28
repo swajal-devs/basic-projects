@@ -7,9 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <script src="script.js">
-
-    </script>
     <header>
         <h1>AI PDF SEARCH</h1>
         <h5>YOUR PERSONNEL ASSISTANT</h5>
@@ -19,7 +16,8 @@
             <h2>UPLOAD YOUR DOCUMENTS</h2>
             <div id="upload-container">
                 <input id="file-input" type="file" accept="application/pdf">
-                <button id="upload-btn">Upload</button>
+                <p id="file-name">NO FILE SELECTED</p>
+                <button type="button" id="upload-btn">Upload</button>
             </div>
         </div>
         <div id="document-section">
@@ -44,6 +42,9 @@
         </div>
 
     </main>
+    <script src="script.js">
+
+    </script>
     
 </body>
 </html>

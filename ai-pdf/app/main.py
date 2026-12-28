@@ -10,8 +10,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from models import FileRecord
 from database import get_db,base,engine
+from fastapi.middleware.cors import CORSMiddleware
 
 app=FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5501"],
+    allow_credentials=True,
+    allow_methods="*",
+    allow_headers="*"
+)
 
 base.metadata.create_all(bind=engine)
 
