@@ -1,10 +1,28 @@
 const upload_btn=document.body.querySelector("#upload-btn")
 const fileinp=document.body.querySelector("#file-input")
 const filen_area=document.body.querySelector("#file-name")
+const docarea=document.body.querySelector("#document-list")
 var validfile=false
 let form_data=null
 let file=null
 
+async function get_docs(){
+    const response=await fetch("http://127.0.0.1:8000/documents/get",{
+        method:"GET",
+    })
+    const record=await response.json();
+    text=""
+    record.records.forEach((element)=>{
+        id=element.id
+        filename=element.filename
+        time=element.uploadtime
+        text+=`<div class="doc-container"><div>ID : ${id}</div><div>FILE NAME : ${filename}</div><div>UPLOAD TIME : ${time[1]}</div></div>`
+    })
+    docarea.innerHTML=text
+}
+document.addEventListener("DOMContentLoaded", () => {
+    get_docs();
+});
 upload_btn.addEventListener("click",async function uploadpdf(event){
     event.preventDefault()
     if(validfile){
@@ -16,7 +34,15 @@ upload_btn.addEventListener("click",async function uploadpdf(event){
             })
             if (response.ok){
                 upload_btn.textContent="Uploaded SuccessFully !"
-                console.log("UPLAOD")
+                console.log("UPLOADED")
+                fileinp.value=""
+                form_data=null
+                validfile=false
+                filen_area.textContent="NO FILE SELECTED"
+                setTimeout(()=>{
+                    upload_btn.textContent="Upload"
+                },2000)
+                window.location.reload()
             }
             else{
                 upload_btn.textContent="Failed To Upload"
@@ -27,7 +53,10 @@ upload_btn.addEventListener("click",async function uploadpdf(event){
         
     }
     else{
-        upload_btn.textContent="Upload PDF File !"
+        upload_btn.textContent="Choose PDF File !"
+        setTimeout(()=>{
+                    upload_btn.textContent="Upload"
+                },2000)
     }
     
 })

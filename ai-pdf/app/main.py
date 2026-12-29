@@ -117,7 +117,12 @@ def display_files(db:Session=Depends(get_db)):
         )
     return {
         "message":"records found",
-        "records":records
+        "records":[{
+            "id":file.id,
+            "filename":file.filename,
+            "pages":file.total_pages,
+            "uploadtime":file.upload_time
+            } for file in records]
     }
 
 #GET ONE DOCUMENT
