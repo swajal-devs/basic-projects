@@ -2,13 +2,21 @@ const upload_btn=document.body.querySelector("#upload-btn")
 const fileinp=document.body.querySelector("#file-input")
 const filen_area=document.body.querySelector("#file-name")
 const docarea=document.body.querySelector("#document-list")
+const searchbox=document.body.querySelector("#search-input")
+const searchbtn=document.body.querySelector("#search-btn")
+const searchrslt=document.body.querySelector("#search-results")
+const searchead=document.body.querySelector("#search-head")
+const resetbtn=document.body.querySelector("#reset-btn")
 var validfile=false
 let form_data=null
 let file=null
 
+
+
+
 async function get_docs(){
     const response=await fetch("http://127.0.0.1:8000/documents/get",{
-        method:"GET",
+        method:"GET"
     })
     const record=await response.json();
     text=""
@@ -16,13 +24,71 @@ async function get_docs(){
         id=element.id
         filename=element.filename
         time=element.uploadtime
-        text+=`<div class="doc-container"><div>ID : ${id}</div><div>FILE NAME : ${filename}</div><div>UPLOAD TIME : ${time[1]}</div></div>`
+        text+=`<div class="doc-container"><div>ID : ${id}</div><div>FILE NAME : ${filename}</div><div>UPLOAD TIME : ${time.slice(11,16)}</div></div>`
     })
     docarea.innerHTML=text
 }
 document.addEventListener("DOMContentLoaded", () => {
     get_docs();
 });
+
+
+
+
+searchbtn.addEventListener("click",async function searchpdf(event){
+    event.preventDefault();
+    let search_v=searchbox.value
+    if (search_v){
+        const response=await fetch(`http://127.0.0.1:8000/documents/search?q=${search_v.trim()}`,{
+            method:"GET"
+        })
+        if (response.ok){
+            searchrslt.classList.add("hidden")
+            const data=await response.json();
+            text=""
+            if (data.length>0){
+                searchrslt.classList.remove("hidden")
+                data.forEach((element)=>{
+                    const id=element.id
+                    const filename=element.filename
+                    const total_pages=element.total_pages
+                    text+=`<div class="results"><div>ID : ${id}</div><div>FILE NAME : ${filename}</div><div>TOTAL PAGES : ${total_pages}</div></div>`
+                })
+                searchead.textContent=`Showing Results For : ${search_v}`
+                searchrslt.innerHTML=text
+            }
+            else{
+                searchead.textContent="No Such Records Found !"
+                setTimeout(()=>{
+                    searchead.textContent=""
+                },2000)
+                
+            }
+        
+            
+        }
+        else{
+            searchrslt.classList.add("hidden")
+            searchead.textContent="Server Error !"
+            setTimeout(()=>{
+            searchead.textContent=""
+            },2000)
+
+        }
+    }
+    else{
+        searchrslt.classList.add("hidden")
+        searchead.textContent="No Value Entered !"
+        setTimeout(()=>{
+            searchead.textContent=""
+        },2000)
+    }
+})
+
+
+
+
+
 upload_btn.addEventListener("click",async function uploadpdf(event){
     event.preventDefault()
     if(validfile){
@@ -83,4 +149,10 @@ fileinp.addEventListener("change",()=>{
         fileinp.value=""
         filen_area.textContent="PDF FILES ONLY !"
     }
+})
+
+resetbtn.addEventListener("click",()=>{
+    searchbox.value=""
+    searchrslt.innerHTML=""
+    searchead.textContent=""
 })

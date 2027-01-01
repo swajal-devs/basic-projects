@@ -136,6 +136,44 @@ h5{
     font-size: 15px;
     border-radius:8px;
 }
+#search-results{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    padding: 15px;
+    font-weight: bold;
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color:#451522;
+    margin-top: 25px;
+    border-radius: 20px;
+}
+#search-head{
+    margin-top: 20px;
+    text-align: center;
+    color:white
+}
+.results{
+    border-radius: 20px;
+    padding: 12px;
+    background-color: #35121F;
+    min-height: 90px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    min-width: 0;
+    box-sizing: border-box;
+}
+#reset-btn{
+    cursor: pointer;
+    min-width:20%;
+    color: white;
+    font-weight: bold;
+    background-color: #D4193C;
+    padding: 2px;
+    font-size: 15px;
+    border-radius:8px;
+}
 button:hover{
     scale: 1.10;
     transition: all 0.2s ease;
@@ -143,4 +181,7 @@ button:hover{
 button:active{
     scale:0.9;
     transition: all 0.2s ease;
+}
+.hidden{
+    display: none !important;
 }
